@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { captchaSiteKey } from '@/lib/captcha-config';
 import { form1Schema } from '@/lib/schema';
 import { composeAddress, splitAddress, findExactStreet, CIVIC_PATTERN, type StreetOption } from '@/lib/street-search';
 import { Step1View, Step1FormValues, type AddressFieldProps } from '@/components/valuation/Step1View';
@@ -166,8 +167,8 @@ export default function Form1() {
   async function onSubmit(values: Step1FormValues) {
     if (!checkAddress()) return;
 
-    // Senza site key (sviluppo) il widget non c'è: decide il server, che in produzione rifiuta
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+    // In sviluppo o senza site key il widget non c'è: decide il server, che in produzione rifiuta
+    if (captchaSiteKey() && !captchaToken) {
       setSubmitError('Completa la verifica anti-bot qui sopra.');
       return;
     }

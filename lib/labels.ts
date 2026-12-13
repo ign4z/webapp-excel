@@ -24,8 +24,15 @@ export const STATO_LABELS: Record<string, string> = {
   nuovo: 'Nuovo',
 };
 
+/** Solo le classi con coefficiente: sono anche le righe della tabella nell'admin */
 export const CLASSE_ENERGETICA_LABELS: Record<string, string> = {
   G: 'G', F: 'F', E: 'E', D: 'D', C: 'C', B: 'B', A1: 'A1', A2: 'A2', A3: 'A3', A4: 'A4',
+};
+
+/** Tutte le scelte del form (Step 2, report, riepilogo), compresa "Non verificato" che non ha coefficiente */
+export const CLASSE_ENERGETICA_FORM_LABELS: Record<string, string> = {
+  nonVerificato: 'Non verificato',
+  ...CLASSE_ENERGETICA_LABELS,
 };
 
 export const ANNO_COST_LABELS: Record<string, string> = {

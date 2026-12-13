@@ -5,21 +5,23 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Turnstile } from '@marsidev/react-turnstile';
 import { TITOLARE } from '@/lib/legal';
+import { captchaSiteKey } from '@/lib/captcha-config';
 
 /* ─── DESIGN TOKENS ─── */
+// Tema chiaro dai colori del logo: rosso del marchio come accento, nero e grigio del logo per i testi
 export const tokens = {
   gold: '#DA2128',
-  goldLight: '#F1373E',
+  goldLight: '#E8343A',
   goldDark: '#B01820',
-  ink: '#F4F3F1',
-  inkSoft: '#ABA9A5',
-  paper: '#0B0B0C',
-  paperDark: '#121214',
-  border: 'rgba(255,255,255,0.09)',
-  muted: '#6E6D6B',
-  success: '#22C55E',
-  successLight: '#14532D',
-  error: '#F87171',
+  ink: '#1A1A1B',
+  inkSoft: '#4E4F52',
+  paper: '#FAF8F8',
+  paperDark: '#FFFFFF',
+  border: 'rgba(26,26,27,0.12)',
+  muted: '#6E6F73',
+  success: '#15803D',
+  successLight: '#DCFCE7',
+  error: '#C81E1E',
 };
 
 /* ─── STEPPER ─── */
@@ -71,7 +73,7 @@ export function Stepper({ current }: StepperProps) {
         .step-circle.upcoming {
           background: transparent;
           color: ${tokens.muted};
-          border: 1.5px solid #3A3A3A;
+          border: 1.5px solid #D6D6D8;
         }
         .step-label {
           font-size: 0.7rem;
@@ -88,7 +90,7 @@ export function Stepper({ current }: StepperProps) {
         .step-connector {
           width: 5rem;
           height: 1px;
-          background: linear-gradient(90deg, ${tokens.gold}, #3A3A3A);
+          background: linear-gradient(90deg, ${tokens.gold}, #D6D6D8);
           margin: 0 0.5rem;
           margin-bottom: 1.4rem;
           opacity: 0.6;
@@ -131,7 +133,7 @@ export function PageShell({ children }: PageShellProps) {
           background-color: ${tokens.paper};
           background-image:
             radial-gradient(ellipse 80% 60% at 50% -10%, ${tokens.gold}12 0%, transparent 70%),
-            url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23C41E3A' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23DA2128' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
           padding: 3rem 1.5rem 5rem;
           font-family: var(--font-hanken), system-ui, sans-serif;
         }
@@ -249,16 +251,16 @@ export function submitErrorMessage(error: unknown): string {
 }
 
 /* ─── VERIFICA ANTI-BOT ─── */
-// Cloudflare Turnstile: nessun cookie di profilazione. Senza site key (sviluppo) non viene mostrato.
+// Cloudflare Turnstile: nessun cookie di profilazione. In sviluppo o senza site key non viene mostrato.
 export function CaptchaWidget({ onChange }: { onChange: (token: string | null) => void }) {
-  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const siteKey = captchaSiteKey();
   if (!siteKey) return null;
   return (
     <div className="vl-captcha">
       <style>{`.vl-captcha { margin: 0.5rem 0 1.25rem; }`}</style>
       <Turnstile
         siteKey={siteKey}
-        options={{ theme: 'dark', language: 'it', size: 'flexible' }}
+        options={{ theme: 'light', language: 'it', size: 'flexible' }}
         onSuccess={onChange}
         onExpire={() => onChange(null)}
         onError={() => onChange(null)}
@@ -302,14 +304,17 @@ export function PageHeader({ subtitle }: { subtitle: string }) {
           color: ${tokens.muted};
           font-weight: 300;
         }
+        /* logo.jpg è quadrato con il marchio in una fascia al centro su fondo nero:
+           il riquadro largo lo ritaglia su quella fascia */
         .header-logo {
-          width: 80px;
-          height: 80px;
-          border-radius: 50%;
+          width: min(380px, 100%);
+          height: auto;
+          aspect-ratio: 958 / 230;
           object-fit: cover;
-          border: 2px solid ${tokens.gold};
-          box-shadow: 0 0 0 4px ${tokens.gold}22;
-          margin: 0 auto 1.2rem;
+          object-position: center;
+          border-radius: 12px;
+          box-shadow: 0 10px 30px rgba(26,26,27,0.18);
+          margin: 0 auto 1.6rem;
           display: block;
         }
         .header-rule {
@@ -323,9 +328,11 @@ export function PageHeader({ subtitle }: { subtitle: string }) {
       <Image
         className="header-logo"
         src="/logo.jpg"
-        alt="Logo"
-        width={80}
-        height={80}
+        alt="Professionecasa"
+        width={958}
+        height={958}
+        sizes="380px"
+        priority
       />
       <p className="eyebrow">Valutazione Immobiliare</p>
       <h1>Scopri il valore<br />del <em>tuo immobile</em></h1>
@@ -376,11 +383,11 @@ export function FieldGroup({ children, label, error }: { children: ReactNode; la
           box-shadow: 0 0 0 3px ${tokens.gold}22;
         }
         .vl-input:disabled {
-          background: #111111;
+          background: #F1F1F2;
           color: ${tokens.muted};
           cursor: not-allowed;
         }
-        .vl-input::placeholder { color: #444444; }
+        .vl-input::placeholder { color: #A3A4A8; }
       `}</style>
       <label className="vl-label">{label}</label>
       {children}
@@ -524,10 +531,10 @@ export function VLCard({ children, accent }: { children: ReactNode; accent?: boo
         .vl-card {
           background: ${tokens.paperDark};
           border: 1px solid ${tokens.border};
-          border-top: 1px solid rgba(255,255,255,0.08);
+          border-top: 1px solid rgba(26,26,27,0.08);
           border-radius: 14px;
           padding: 2rem;
-          box-shadow: 0 8px 40px rgba(0,0,0,0.7), 0 2px 8px rgba(0,0,0,0.4);
+          box-shadow: 0 8px 32px rgba(26,26,27,0.07), 0 1px 3px rgba(26,26,27,0.06);
           margin-bottom: 1.5rem;
         }
         @media (max-width: 480px) {
@@ -535,9 +542,9 @@ export function VLCard({ children, accent }: { children: ReactNode; accent?: boo
         }
         .vl-card-accent {
           border-left: 3px solid ${tokens.gold};
-          border-top: 1px solid rgba(196,30,58,0.3);
-          background: linear-gradient(135deg, #2a2a2a 0%, #1e1e1e 100%);
-          box-shadow: 0 8px 40px rgba(0,0,0,0.7), 0 0 0 1px rgba(196,30,58,0.1), 0 2px 8px rgba(0,0,0,0.4);
+          border-top: 1px solid rgba(218,33,40,0.25);
+          background: linear-gradient(135deg, #FFFFFF 0%, #FFF5F5 100%);
+          box-shadow: 0 8px 32px rgba(26,26,27,0.07), 0 0 0 1px rgba(218,33,40,0.08), 0 1px 3px rgba(26,26,27,0.06);
         }
       `}</style>
       {children}
@@ -576,7 +583,7 @@ export function CheckboxRow({
         }
         .vl-checkbox-row:hover {
           border-color: ${tokens.gold};
-          background: #2e2e2e;
+          background: #FFF5F5;
         }
         .vl-checkbox-row input[type="checkbox"] {
           width: 1.15rem;

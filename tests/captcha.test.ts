@@ -44,6 +44,14 @@ describe('verifyCaptcha (Turnstile)', () => {
     expect(await verifyCaptcha('tok')).toBe(false);
   });
 
+  it('in sviluppo salta la verifica anche con secret e token vuoto, senza chiamare Cloudflare', async () => {
+    vi.stubEnv('TURNSTILE_SECRET_KEY', 'segreto');
+    vi.stubEnv('NODE_ENV', 'development');
+    const fetchMock = mockSiteverify({ success: false });
+    expect(await verifyCaptcha('')).toBe(true);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('senza secret: fail-closed in produzione, saltato in sviluppo', async () => {
     vi.stubEnv('TURNSTILE_SECRET_KEY', '');
     vi.stubEnv('NODE_ENV', 'production');

@@ -2,11 +2,11 @@
 // Formula moltiplicativa della valutazione definitiva (Step 2). Funzioni pure, senza I/O.
 
 import type { ValuationCoefficientTables, PianoConAscensoreKey, PianoSenzaAscensoreKey } from '@/lib/config';
-import type { Form1Values, Form2Values } from '@/lib/schema';
+import { CLASSE_ENERGETICA_NON_VERIFICATA, type Form1Values, type Form2Values } from '@/lib/schema';
 import {
   TIPOLOGIA_LABELS,
   STATO_LABELS,
-  CLASSE_ENERGETICA_LABELS,
+  CLASSE_ENERGETICA_FORM_LABELS,
   ANNO_COST_LABELS,
   PIANO_LABELS,
   LOCALI_LABELS,
@@ -51,13 +51,19 @@ export function calcolaPianoCoeff(piano: string, ascensore: 'no' | 'si', c: Valu
   return c.pianoSenzaAscensore[key as PianoSenzaAscensoreKey] ?? 1.00;
 }
 
+/** "Non verificato" non applica moltiplicatori: 1,00 fisso, qualunque cosa contenga la config */
+export function coeffClasseEnergetica(classe: Form2Values['classeEnergetica'], c: ValuationCoefficientTables): number {
+  if (classe === CLASSE_ENERGETICA_NON_VERIFICATA) return 1.00;
+  return c.classeEnergetica[classe] ?? 1.00;
+}
+
 export function computeValuation(input: ValuationInput, pricePerSqm: number, c: ValuationCoefficientTables): ValuationResult {
   const baseValue = Math.round(pricePerSqm * input.squareMeters);
 
   const coefficients: CoefficientDetail[] = [
     { factor: 'Tipologia',         value: TIPOLOGIA_LABELS[input.tipologia],                coefficiente: c.tipologia[input.tipologia] ?? 1.00 },
     { factor: 'Stato',             value: STATO_LABELS[input.stato],                        coefficiente: c.stato[input.stato] ?? 1.00 },
-    { factor: 'Classe energetica', value: CLASSE_ENERGETICA_LABELS[input.classeEnergetica], coefficiente: c.classeEnergetica[input.classeEnergetica] ?? 1.00 },
+    { factor: 'Classe energetica', value: CLASSE_ENERGETICA_FORM_LABELS[input.classeEnergetica], coefficiente: coeffClasseEnergetica(input.classeEnergetica, c) },
     { factor: 'Anno costruzione',  value: ANNO_COST_LABELS[input.annoCostruzione],          coefficiente: c.annoCostruzione[input.annoCostruzione] ?? 1.00 },
     { factor: 'Piano',             value: PIANO_LABELS[input.piano],                        coefficiente: calcolaPianoCoeff(input.piano, input.ascensore, c) },
     { factor: 'Locali',            value: LOCALI_LABELS[input.locali],                      coefficiente: c.locali[input.locali] ?? 1.00 },

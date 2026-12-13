@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { computeValuation, calcolaPianoCoeff, type ValuationInput } from '@/lib/valuation';
+import { computeValuation, calcolaPianoCoeff, coeffClasseEnergetica, type ValuationInput } from '@/lib/valuation';
 import { defaultConfig, mergeWithDefaults } from '@/lib/config';
 
 const c = defaultConfig.coefficienti;
@@ -60,6 +60,16 @@ describe('computeValuation', () => {
     const r = computeValuation(input, 2500, ones);
     expect(r.finalValue).toBe(250000);
     expect(r.totalAdjustment).toBe(0);
+  });
+
+  it('classe energetica "non verificato" → coefficiente neutro 1,00', () => {
+    const r = computeValuation({ ...input, classeEnergetica: 'nonVerificato' }, 2000, c);
+    expect(r.coefficients[2]).toEqual({ factor: 'Classe energetica', value: 'Non verificato', coefficiente: 1 });
+  });
+
+  it('"non verificato" resta 1,00 anche se la config contiene quella chiave', () => {
+    const tampered = { ...c, classeEnergetica: { ...c.classeEnergetica, nonVerificato: 1.5 } };
+    expect(coeffClasseEnergetica('nonVerificato', tampered)).toBe(1);
   });
 
   it('details termina con il coefficiente totale e ha label leggibili', () => {

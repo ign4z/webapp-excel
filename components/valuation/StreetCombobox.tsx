@@ -106,7 +106,7 @@ export function StreetCombobox({ streets, value, city, disabled, placeholder, in
           position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 4px);
           margin: 0; padding: 4px; list-style: none;
           background: ${tokens.paperDark}; border: 1px solid ${tokens.border}; border-radius: 8px;
-          box-shadow: 0 12px 32px rgba(0,0,0,0.5); max-height: 18rem; overflow-y: auto;
+          box-shadow: 0 12px 32px rgba(26,26,27,0.14); max-height: 18rem; overflow-y: auto;
         }
         .street-option {
           display: flex; justify-content: space-between; align-items: baseline; gap: 0.75rem;

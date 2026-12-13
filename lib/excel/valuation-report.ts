@@ -7,7 +7,7 @@ import type { ValuationResult } from '@/lib/valuation';
 import {
   TIPOLOGIA_LABELS,
   STATO_LABELS,
-  CLASSE_ENERGETICA_LABELS,
+  CLASSE_ENERGETICA_FORM_LABELS,
   ANNO_COST_LABELS,
   PIANO_LABELS,
   LOCALI_LABELS,
@@ -65,7 +65,7 @@ export async function buildValuationReport(
   worksheet.addRow(['Locali', LOCALI_LABELS[form1.locali]]);
   worksheet.addRow(['Bagni', BAGNI_LABELS[form1.bagni]]);
   worksheet.addRow(['Stato immobile', STATO_LABELS[form2.stato]]);
-  worksheet.addRow(['Classe energetica', CLASSE_ENERGETICA_LABELS[form2.classeEnergetica]]);
+  worksheet.addRow(['Classe energetica', CLASSE_ENERGETICA_FORM_LABELS[form2.classeEnergetica]]);
   worksheet.addRow(['Anno di costruzione', ANNO_COST_LABELS[form2.annoCostruzione]]);
   worksheet.addRow(['Ascensore', ASCENSORE_LABELS[form2.ascensore]]);
   worksheet.addRow(['Terrazzo/Balcone', TERRAZZO_LABELS[form2.terrazzo]]);

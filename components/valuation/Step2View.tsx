@@ -17,7 +17,6 @@ import {
 } from '@/components/valuation/shared';
 import type {
   StatoCoefficientKey,
-  ClasseEnergeticaKey,
   AnnoCostKey,
   AscensoreKey,
   TerrazzoKey,
@@ -31,11 +30,13 @@ import {
   PIANO_LABELS,
   LOCALI_LABELS,
   BAGNI_LABELS,
+  CLASSE_ENERGETICA_FORM_LABELS,
 } from '@/lib/labels';
+import { CLASSE_ENERGETICA, type Form2Values } from '@/lib/schema';
 
 export interface Step2FormValues {
   stato: StatoCoefficientKey;
-  classeEnergetica: ClasseEnergeticaKey;
+  classeEnergetica: Form2Values['classeEnergetica'];
   annoCostruzione: AnnoCostKey;
   ascensore: AscensoreKey;
   terrazzo: TerrazzoKey;
@@ -287,8 +288,8 @@ export function Step2View({
               </div>
               <FieldGroup label="Classe energetica" error={errors.classeEnergetica?.message}>
                 <select className="vl-select" {...register('classeEnergetica')}>
-                  {(['G','F','E','D','C','B','A1','A2','A3','A4'] as const).map(c => (
-                    <option key={c} value={c}>{c}</option>
+                  {CLASSE_ENERGETICA.map(c => (
+                    <option key={c} value={c}>{CLASSE_ENERGETICA_FORM_LABELS[c]}</option>
                   ))}
                 </select>
               </FieldGroup>

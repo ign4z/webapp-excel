@@ -31,7 +31,7 @@ Applicazione web per la stima del valore di immobili residenziali nella zona sud
 | `NEXT_PUBLIC_BASE_URL` | URL pubblico dell'app (es. `https://tuodominio.com`) — usato nei link email |
 | `ADMIN_EMAIL` | Destinatari di riserva della notifica di nuova valutazione (anche più indirizzi separati da virgola): usati solo se in `/admin/settings` non ne è configurato nessuno |
 | `TURNSTILE_SECRET_KEY` | Chiave segreta Cloudflare Turnstile. **Obbligatoria in produzione**: senza, i form vengono rifiutati |
-| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key Turnstile per il widget nei form (in sviluppo si possono usare le chiavi di test, vedi `.env.example`) |
+| `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Site key Turnstile per il widget nei form. In sviluppo (`npm run dev`) il captcha è sempre disattivato, anche con le chiavi configurate (`lib/captcha-config.ts`) |
 | `CRON_SECRET` | Segreto del Cron Vercel che cancella i report oltre la conservazione dichiarata (`vercel.json`) |
 
 **Variabili opzionali:**
@@ -104,6 +104,7 @@ lib/              Model — logica di business
   auth.ts           Autenticazione admin (token + Basic Auth)
   session-token.ts  Token firmato Step 1 → Step 2
   captcha.ts        Verifica anti-bot Cloudflare Turnstile
+  captcha-config.ts Interruttore del captcha (disattivato in sviluppo)
   legal.ts          Titolare, conservazione e fornitori (informativa privacy)
   blob-json-cache.ts Lettura JSON da Blob con cache per versione
   reports-storage.ts Salvataggio/lista/download report Excel
@@ -145,7 +146,7 @@ app/api/          API Routes — endpoint Next.js con validazione e autenticazio
 
 1. L'utente inserisce le caratteristiche dettagliate dell'immobile:
    - **Stato immobile** (da ristrutturare → nuovo)
-   - **Classe energetica** (G → A4)
+   - **Classe energetica** (G → A4, oppure "Non verificato": coefficiente fisso 1,00, non configurabile)
    - **Anno di costruzione** (7 fasce, da prima del 1945 a 2021+)
    - **Ascensore** (sì/no)
    - **Terrazzo/Balcone** (nessuno → panoramico)
@@ -175,7 +176,7 @@ Ogni coefficiente è un numero dove `1,00 = neutro`, `> 1,00 = premium`, `< 1,00
 |---|---|---|
 | Tipologia | Appartamento | 0,90–1,30 |
 | Stato | Buono | 0,80–1,20 |
-| Classe energetica | D | 0,88–1,22 |
+| Classe energetica | D | 0,88–1,22 (Non verificato = 1,00 fisso) |
 | Anno costruzione | 1981–2000 | 0,92–1,15 |
 | Piano (con ascensore) | 1° Piano | 0,95–1,15 |
 | Piano (senza ascensore) | 1° Piano | 0,60–1,05 |

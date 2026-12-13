@@ -1,6 +1,7 @@
 // lib/captcha.ts
 // Verifica anti-bot con Cloudflare Turnstile: nessun cookie di profilazione, quindi niente banner cookie.
 import { createLogger } from '@/lib/logger';
+import { isCaptchaEnabled } from '@/lib/captcha-config';
 
 const log = createLogger('lib/captcha');
 
@@ -8,9 +9,15 @@ const SITEVERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverif
 
 /**
  * Verifica il token Turnstile con Cloudflare.
- * Senza TURNSTILE_SECRET_KEY: in sviluppo il controllo viene saltato, in produzione fallisce (fail-closed).
+ * In sviluppo (`next dev`) il controllo viene sempre saltato (vedi lib/captcha-config.ts).
+ * Senza TURNSTILE_SECRET_KEY: in produzione fallisce (fail-closed).
  */
 export async function verifyCaptcha(token: string): Promise<boolean> {
+  if (!isCaptchaEnabled()) {
+    log.debug('Turnstile skipped (development)');
+    return true;
+  }
+
   const secret = process.env.TURNSTILE_SECRET_KEY;
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {

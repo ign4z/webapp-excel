@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { captchaSiteKey } from '@/lib/captcha-config';
 import { form2Schema } from '@/lib/schema';
 import { Step2View, Step2FormValues } from '@/components/valuation/Step2View';
 import { Spinner, tokens, submitErrorMessage } from '@/components/valuation/shared';
@@ -59,8 +60,8 @@ export default function Form2Component() {
 
   /* ─── SUBMIT ─── */
   async function onSubmit(values: Step2FormValues) {
-    // Senza site key (sviluppo) il widget non c'è: decide il server, che in produzione rifiuta
-    if (process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY && !captchaToken) {
+    // In sviluppo o senza site key il widget non c'è: decide il server, che in produzione rifiuta
+    if (captchaSiteKey() && !captchaToken) {
       setSubmitError('Completa la verifica anti-bot qui sopra.');
       return;
     }

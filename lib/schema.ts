@@ -16,7 +16,9 @@ export const PIANO = ['interrato', 'seminterrato', 'pianoTerra', 'rialzato', 'pi
 export const LOCALI = ['locale1', 'locali2', 'locali3', 'locali4', 'locali5', 'locali6', 'locali7Plus'] as const;
 export const BAGNI = ['bagno1', 'bagni2', 'bagni3', 'bagni4', 'bagni5Plus'] as const;
 export const STATO = ['daRistrutturare', 'daRiattare', 'abitabile', 'buono', 'ottimo', 'ristrutturato', 'nuovo'] as const;
-export const CLASSE_ENERGETICA = ['G', 'F', 'E', 'D', 'C', 'B', 'A1', 'A2', 'A3', 'A4'] as const;
+/** Classe energetica non verificata: nessun coefficiente (moltiplicatore neutro 1,00), non configurabile dall'admin */
+export const CLASSE_ENERGETICA_NON_VERIFICATA = 'nonVerificato';
+export const CLASSE_ENERGETICA = [CLASSE_ENERGETICA_NON_VERIFICATA, 'G', 'F', 'E', 'D', 'C', 'B', 'A1', 'A2', 'A3', 'A4'] as const;
 export const ANNO_COSTRUZIONE = ['prima1945', 'dal1945al1960', 'dal1961al1980', 'dal1981al2000', 'dal2001al2010', 'dal2011al2020', 'dal2021inPoi'] as const;
 export const SI_NO = ['no', 'si'] as const;
 export const TERRAZZO = ['nessuno', 'balcone', 'balconiMultipli', 'terrazzoAbitabile', 'terrazzoPanoramico'] as const;
