@@ -3,9 +3,12 @@
 Tutte le modifiche rilevanti del progetto sono documentate in questo file.
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [0.10.0] — 2026-12-13
+
+> I dati del titolare in `lib/legal.ts` (ragione sociale, P.IVA) sono ancora segnaposto e compaiono così nel footer e nell'informativa: vanno completati prima di considerare la conformità privacy chiusa.
 
 ### Aggiunto
+- Classe energetica **Non verificato** nello Step 2: non applica alcun moltiplicatore (coefficiente fisso 1,00) e non compare tra le tabelle modificabili dall'admin, che restano G → A4.
 - Informativa privacy (`/privacy`) e cookie policy (`/cookie`), con dati del titolare, conservazione e fornitori centralizzati in `lib/legal.ts`.
 - Footer con ragione sociale, P.IVA e link a privacy e cookie su tutte le pagine pubbliche; avviso sul ricontatto e link all'informativa accanto ai pulsanti di invio.
 - Cancellazione automatica dei report Excel più vecchi di 24 mesi: Cron Vercel giornaliero `/api/cron/purge-reports` protetto da `CRON_SECRET`.
@@ -14,6 +17,9 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), ver
 - Header di sicurezza su tutte le pagine (`next.config.ts`): Content-Security-Policy (solo il sito e Cloudflare Turnstile; in admin anche Google Maps), HSTS, `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`.
 
 ### Modificato
+- Pagine pubbliche con tema chiaro basato sui colori del logo: sfondo bianco caldo, rosso del marchio per accenti e pulsanti, testi nero e grigio; anche il widget Turnstile è in tema chiaro.
+- Logo in testa ai form mostrato grande, come fascia ritagliata sul marchio, invece del cerchio da 80 px in cui la scritta non si leggeva.
+- In sviluppo (`npm run dev`) la verifica anti-bot è disattivata, anche con le chiavi configurate (`lib/captcha-config.ts`); in produzione, nelle anteprime Vercel e nei test resta attiva.
 - Verifica anti-bot passata da Google reCAPTCHA a Cloudflare Turnstile (`lib/captcha.ts`, variabili `NEXT_PUBLIC_TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY`): nessun cookie di terze parti, quindi nessun banner cookie.
 - Font dei form serviti dal sito con `next/font` invece che da Google Fonts a ogni visita.
 - Il report Excel non viene più allegato alle email (né al cliente né all'admin): resta solo nel pannello admin, così viene cancellato insieme agli altri dati alla scadenza della conservazione.
@@ -21,6 +27,7 @@ Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), ver
 - Il prezzo €/mq della via non viene più restituito da `/api/form-1` né mostrato nell'email preliminare: solo la stima.
 
 ### Corretto
+- Nessun errore in console per la Content-Security-Policy: zod gira in modalità `jitless` (`lib/schema.ts`) invece di generare codice con `new Function()`, e la toolbar di Vercel (`vercel.live`) è ammessa solo nelle anteprime.
 - Gli errori di invio dei form (rate limit, verifica anti-bot, sessione scaduta, errori server) ora compaiono sopra il pulsante: prima passavano da toast mai mostrati e l'utente non vedeva nulla. Lo stesso per gli errori del pannello Report admin, ora con `StatusMessage`.
 - Oggetto della notifica admin: nome, cognome e comune ripuliti da a-capo e caratteri di controllo.
 
