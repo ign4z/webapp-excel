@@ -3,6 +3,15 @@
 Tutte le modifiche rilevanti del progetto sono documentate in questo file.
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Non rilasciato]
+
+### Aggiunto
+- Card **Limite coefficiente totale** in `/admin/config`: minimo (0,10–1,00) e massimo (1,00–5,00), salvati in `limiteCoefficienteTotale` e validati dall'API admin.
+
+### Modificato
+- Il prodotto dei 13 coefficienti della valutazione viene contenuto tra minimo e massimo, con default 0,70–1,40: con i default delle tabelle prima poteva andare da circa ×0,28 a ×6,0 sul valore base. Una config su Blob senza la chiave usa i default.
+- Nel report Excel la riga "Coefficiente calcolato (prodotto)" e, quando il limite interviene, la nota "Limitato a …" accanto al coefficiente totale.
+
 ## [0.10.0] — 2026-12-13
 
 > I dati del titolare in `lib/legal.ts` (ragione sociale, P.IVA) sono ancora segnaposto e compaiono così nel footer e nell'informativa: vanno completati prima di considerare la conformità privacy chiusa.

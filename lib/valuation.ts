@@ -1,7 +1,9 @@
 // lib/valuation.ts
-// Formula moltiplicativa della valutazione definitiva (Step 2). Funzioni pure, senza I/O.
+// Formula moltiplicativa della valutazione definitiva (Step 2), con il coefficiente totale
+// contenuto nel limite configurato dall'admin. Funzioni pure, senza I/O.
 
-import type { ValuationCoefficientTables, PianoConAscensoreKey, PianoSenzaAscensoreKey } from '@/lib/config';
+import type { ValuationCoefficientTables, PianoConAscensoreKey, PianoSenzaAscensoreKey, LimiteCoefficienteTotale } from '@/lib/config';
+import rawDefaults from '@/lib/config.defaults.json';
 import { CLASSE_ENERGETICA_NON_VERIFICATA, type Form1Values, type Form2Values } from '@/lib/schema';
 import {
   TIPOLOGIA_LABELS,
@@ -32,7 +34,13 @@ export interface CoefficientDetail {
 export interface ValuationResult {
   baseValue: number;
   finalValue: number;
+  /** Prodotto dei 13 coefficienti, prima del limite */
+  coeffCalcolato: number;
+  /** Coefficiente applicato al valore base: coeffCalcolato contenuto nel limite */
   coeffTotale: number;
+  /** true se coeffCalcolato è fuori dal limite ed è stato riportato all'estremo */
+  limitato: boolean;
+  limite: LimiteCoefficienteTotale;
   /** Differenza in € tra valore finale e valore base */
   totalAdjustment: number;
   details: Array<{ label: string; coefficiente: number }>;
@@ -57,7 +65,19 @@ export function coeffClasseEnergetica(classe: Form2Values['classeEnergetica'], c
   return c.classeEnergetica[classe] ?? 1.00;
 }
 
-export function computeValuation(input: ValuationInput, pricePerSqm: number, c: ValuationCoefficientTables): ValuationResult {
+const LIMITE_DEFAULT: LimiteCoefficienteTotale = rawDefaults.limiteCoefficienteTotale;
+
+/** Riporta il coefficiente dentro [min, max] */
+export function applicaLimite(coeff: number, limite: LimiteCoefficienteTotale): number {
+  return Math.min(limite.max, Math.max(limite.min, coeff));
+}
+
+export function computeValuation(
+  input: ValuationInput,
+  pricePerSqm: number,
+  c: ValuationCoefficientTables,
+  limite: LimiteCoefficienteTotale = LIMITE_DEFAULT,
+): ValuationResult {
   const baseValue = Math.round(pricePerSqm * input.squareMeters);
 
   const coefficients: CoefficientDetail[] = [
@@ -76,16 +96,22 @@ export function computeValuation(input: ValuationInput, pricePerSqm: number, c: 
     { factor: 'Riscaldamento',     value: RISCALDAMENTO_LABELS[input.riscaldamento],        coefficiente: c.riscaldamento[input.riscaldamento] ?? 1.00 },
   ];
 
-  const coeffTotale = coefficients.reduce((acc, d) => acc * d.coefficiente, 1);
+  const coeffCalcolato = coefficients.reduce((acc, d) => acc * d.coefficiente, 1);
+  const coeffTotale = applicaLimite(coeffCalcolato, limite);
+  const limitato = coeffTotale !== coeffCalcolato;
   const finalValue = Math.round(baseValue * coeffTotale);
 
   return {
     baseValue,
     finalValue,
+    coeffCalcolato,
     coeffTotale,
+    limitato,
+    limite,
     totalAdjustment: finalValue - baseValue,
     details: [
       ...coefficients.map((d) => ({ label: `${d.factor}: ${d.value}`, coefficiente: d.coefficiente })),
+      ...(limitato ? [{ label: 'Coefficiente calcolato', coefficiente: coeffCalcolato }] : []),
       { label: 'Coefficiente totale', coefficiente: coeffTotale },
     ],
     coefficients,

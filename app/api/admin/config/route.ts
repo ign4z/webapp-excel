@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth';
 import { writeBlobJson } from '@/lib/blob-json-cache';
-import { getValuationConfig, defaultConfig, mergeWithDefaults, invalidateConfigCache } from '@/lib/config';
+import { getValuationConfig, defaultConfig, mergeWithDefaults, invalidateConfigCache, validaLimiteCoefficienteTotale } from '@/lib/config';
 import { createLogger } from '@/lib/logger';
 
 const log = createLogger('api/admin/config');
@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Reject unknown keys (only keys of ValuationConfig are allowed)
-    const allowedKeys = new Set<string>(['pricePerSqmByCity', 'pricePerSqmDefault', 'coefficienti']);
+    const allowedKeys = new Set<string>(['pricePerSqmByCity', 'pricePerSqmDefault', 'limiteCoefficienteTotale', 'coefficienti']);
     for (const key of Object.keys(body)) {
       if (!allowedKeys.has(key)) {
         return NextResponse.json({ success: false, error: `Chiave non consentita: ${key}` }, { status: 400 });
@@ -65,6 +65,14 @@ export async function POST(request: NextRequest) {
 
     if (!Number.isFinite(newConfig.pricePerSqmDefault) || newConfig.pricePerSqmDefault < 100 || newConfig.pricePerSqmDefault > 50000) {
       return NextResponse.json({ success: false, error: 'pricePerSqmDefault deve essere tra 100 e 50000' }, { status: 400 });
+    }
+
+    // Limite del coefficiente totale: si valida il body, non il merge, così chiavi extra o tipi errati non passano
+    if ('limiteCoefficienteTotale' in body) {
+      const limiteError = validaLimiteCoefficienteTotale(body.limiteCoefficienteTotale);
+      if (limiteError) {
+        return NextResponse.json({ success: false, error: limiteError }, { status: 400 });
+      }
     }
 
     // Validate coefficienti: each sub-key value must be in [0.01, 5.00]

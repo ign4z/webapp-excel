@@ -157,22 +157,60 @@ export interface ValuationCoefficientTables {
 
 // ─── ValuationConfig ──────────────────────────────────────────────────────────
 
+/** Intervallo in cui viene contenuto il prodotto dei 13 coefficienti */
+export interface LimiteCoefficienteTotale {
+  min: number;
+  max: number;
+}
+
 export type ValuationConfig = {
   pricePerSqmByCity: Record<string, number>;
   pricePerSqmDefault: number;
+  limiteCoefficienteTotale: LimiteCoefficienteTotale;
   coefficienti: ValuationCoefficientTables;
 };
 
 export const defaultConfig: ValuationConfig = rawDefaults as ValuationConfig;
+
+/** Estremi ammessi per il limite: il minimo non supera 1,00 e il massimo non scende sotto, così il neutro resta sempre raggiungibile */
+export const LIMITE_MIN_RANGE = { da: 0.10, a: 1.00 } as const;
+export const LIMITE_MAX_RANGE = { da: 1.00, a: 5.00 } as const;
+
+/** Valida un limite ricevuto dall'admin. Restituisce il messaggio d'errore, o null se valido. */
+export function validaLimiteCoefficienteTotale(value: unknown): string | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return 'limiteCoefficienteTotale non valido';
+  }
+  for (const key of Object.keys(value)) {
+    if (key !== 'min' && key !== 'max') return `limiteCoefficienteTotale.${key}: chiave sconosciuta`;
+  }
+  const { min, max } = value as Record<string, unknown>;
+  if (typeof min !== 'number' || !Number.isFinite(min) || min < LIMITE_MIN_RANGE.da || min > LIMITE_MIN_RANGE.a) {
+    return `limiteCoefficienteTotale.min deve essere tra ${LIMITE_MIN_RANGE.da} e ${LIMITE_MIN_RANGE.a}`;
+  }
+  if (typeof max !== 'number' || !Number.isFinite(max) || max < LIMITE_MAX_RANGE.da || max > LIMITE_MAX_RANGE.a) {
+    return `limiteCoefficienteTotale.max deve essere tra ${LIMITE_MAX_RANGE.da} e ${LIMITE_MAX_RANGE.a}`;
+  }
+  return null;
+}
 
 export function invalidateConfigCache(): void {
   invalidateBlobJson(CONFIG_PATH);
   log.info('Config cache invalidated');
 }
 
-/** Deep-merge per tabella dei coefficienti: una tabella parziale non cancella le chiavi di default. */
+/** Deep-merge per tabella dei coefficienti (e per il limite): un oggetto parziale non cancella le chiavi di default. */
 export function mergeWithDefaults(remote: Partial<ValuationConfig>): ValuationConfig {
-  const merged: ValuationConfig = { ...defaultConfig, ...remote, coefficienti: { ...defaultConfig.coefficienti } };
+  const limite = remote.limiteCoefficienteTotale;
+  const merged: ValuationConfig = {
+    ...defaultConfig,
+    ...remote,
+    limiteCoefficienteTotale: {
+      ...defaultConfig.limiteCoefficienteTotale,
+      ...(limite && typeof limite === 'object' ? limite : {}),
+    },
+    coefficienti: { ...defaultConfig.coefficienti },
+  };
   if (remote.coefficienti && typeof remote.coefficienti === 'object') {
     for (const tableKey of Object.keys(defaultConfig.coefficienti) as (keyof ValuationCoefficientTables)[]) {
       (merged.coefficienti as unknown as Record<string, unknown>)[tableKey] = {
@@ -213,4 +251,10 @@ export function getPricePerSqm(config: ValuationConfig, city: string): number {
  */
 export function getCoefficienti(config: ValuationConfig): ValuationCoefficientTables {
   return config.coefficienti ?? defaultConfig.coefficienti;
+}
+
+/** Limite del coefficiente totale dalla config, con i default se manca o non è valido. */
+export function getLimiteCoefficienteTotale(config: ValuationConfig): LimiteCoefficienteTotale {
+  const limite = config.limiteCoefficienteTotale;
+  return validaLimiteCoefficienteTotale(limite) === null ? limite : defaultConfig.limiteCoefficienteTotale;
 }

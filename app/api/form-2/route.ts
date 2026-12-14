@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse, after } from 'next/server';
 import { z } from 'zod';
 import crypto from 'crypto';
-import { getValuationConfig, getCoefficienti } from '@/lib/config';
+import { getValuationConfig, getCoefficienti, getLimiteCoefficienteTotale } from '@/lib/config';
 import { getPriceForStreet } from '@/lib/streets';
 import { isAllowedCity } from '@/lib/cities';
 import { form1Schema, form2Schema } from '@/lib/schema';
@@ -60,12 +60,19 @@ export async function POST(req: NextRequest) {
       getPriceForStreet(form1Data.address, form1Data.city),
       getValuationConfig(),
     ]);
-    const valuation = computeValuation({ ...form1Data, ...form2Data }, pricePerSqm, getCoefficienti(config));
+    const valuation = computeValuation(
+      { ...form1Data, ...form2Data },
+      pricePerSqm,
+      getCoefficienti(config),
+      getLimiteCoefficienteTotale(config),
+    );
 
     log.info('Form2 calculation complete', {
       baseValue: valuation.baseValue,
       finalValue: valuation.finalValue,
+      coeffCalcolato: valuation.coeffCalcolato,
       coeffTotale: valuation.coeffTotale,
+      limitato: valuation.limitato,
     });
 
     /* ─── Excel ─── */

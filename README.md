@@ -160,15 +160,20 @@ app/api/          API Routes — endpoint Next.js con validazione e autenticazio
 
 ## Formula di Valutazione
 
-Il valore stimato è calcolato con una formula moltiplicativa a **13 coefficienti**:
+Il valore stimato è calcolato con una formula moltiplicativa a **13 coefficienti**, il cui prodotto è contenuto in un intervallo (limite del coefficiente totale):
 
 ```
-Valore Stimato = Prezzo €/mq × Superficie
-              × Coeff.Tipologia × Coeff.Stato × Coeff.ClasseEnergetica
-              × Coeff.AnnoCostruzione × Coeff.Piano × Coeff.Locali × Coeff.Bagni
-              × Coeff.Ascensore × Coeff.Terrazzo × Coeff.Giardino
-              × Coeff.Garage × Coeff.Cantina × Coeff.Riscaldamento
+Coeff.Calcolato = Coeff.Tipologia × Coeff.Stato × Coeff.ClasseEnergetica
+                × Coeff.AnnoCostruzione × Coeff.Piano × Coeff.Locali × Coeff.Bagni
+                × Coeff.Ascensore × Coeff.Terrazzo × Coeff.Giardino
+                × Coeff.Garage × Coeff.Cantina × Coeff.Riscaldamento
+
+Coeff.Totale   = min(Max, max(Min, Coeff.Calcolato))
+
+Valore Stimato = Prezzo €/mq × Superficie × Coeff.Totale
 ```
+
+Senza limite, con le tabelle di default il prodotto andrebbe da circa ×0,28 a ×6,0 sul valore base. Il limite `limiteCoefficienteTotale` vale di default **0,70–1,40** (`lib/config.defaults.json`) ed è modificabile da `/admin/config`: il minimo può stare tra 0,10 e 1,00, il massimo tra 1,00 e 5,00. Il report Excel mostra sia il coefficiente calcolato sia quello applicato, con la nota "Limitato a …" quando il limite interviene.
 
 Ogni coefficiente è un numero dove `1,00 = neutro`, `> 1,00 = premium`, `< 1,00 = sconto`.
 
@@ -203,10 +208,12 @@ Le API `/api/admin/*` richiedono l'header `Authorization: Bearer <ADMIN_TOKEN>` 
 
 | URL | Funzione |
 |---|---|
-| `/admin/config?token=...` | Editor prezzi €/mq per comune + **14 tabelle coefficienti immobiliari** |
+| `/admin/config?token=...` | Editor prezzi €/mq per comune, limite del coefficiente totale + **14 tabelle coefficienti immobiliari** |
 | `/admin/files?token=...` | Lista file su Vercel Blob con possibilità di eliminazione |
 | `/admin/streets?token=...` | Editor prezzi per via e per civico, import/export Excel batch |
 | `/admin/settings?token=...` | Destinatari della notifica di nuova valutazione (max 5; vuoto = `ADMIN_EMAIL`) |
+
+La card **Limite coefficiente totale** in `/admin/config` ha due campi (Minimo e Massimo, step 0,01) e mostra l'intervallo risultante su 100 mq al prezzo default.
 
 La sezione **Coefficienti Immobiliari** in `/admin/config` espone 14 accordion collassabili, uno per ogni tabella coefficiente. Ogni riga mostra l'etichetta leggibile e un input numerico (step 0,01, range 0,01–5,00).
 
@@ -277,6 +284,7 @@ I prezzi sono configurabili dall'admin. La lista dei comuni è centralizzata in 
 ## TODO
 
 1. **Rate limit condiviso con Upstash**: in produzione mancano `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`, quindi il limite per IP dei form vive nella memoria della singola istanza serverless e protegge poco (form-1 invia email: rischio relay di spam). Creare un database Redis su console.upstash.com in regione UE (eu-central-1), aggiungere le due variabili su Vercel (Production). Se si usa l'integrazione Marketplace di Vercel, controllare i nomi delle variabili (potrebbero essere `KV_REST_API_*`) e adattare `lib/rate-limit.ts`. Upstash è già elencato tra i fornitori in `lib/legal.ts`.
+2. **Security review completa**: far girare il subagent `security-reviewer` (`.claude/agents/`) su tutto il codice, non solo sulle ultime modifiche. In particolare: API pubbliche `form-1`/`form-2` (rate limit, captcha, token di sessione HMAC), autenticazione admin (`proxy.ts`, `lib/auth.ts`, token in URL), cron `purge-reports`, accesso allo store Blob privato, email (escape dei dati utente), CSP in `next.config.ts`, e l'interruttore `lib/captcha-config.ts` (captcha spento solo con `NODE_ENV=development`).
 
 ## Versioni e rilascio
 

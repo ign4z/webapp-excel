@@ -81,5 +81,10 @@ export type AppSettings = z.infer<typeof settingsSchema>;
 export const configSchema = z.object({
   pricePerSqmByCity: z.record(z.string(), z.number().min(100).max(20000)),
   pricePerSqmDefault: z.number().min(100).max(20000),
+  // Stessi estremi di LIMITE_MIN_RANGE / LIMITE_MAX_RANGE in lib/config.ts (validazione definitiva lato server)
+  limiteCoefficienteTotale: z.object({
+    min: z.number().min(0.1, 'Limite minimo tra 0,10 e 1,00').max(1, 'Limite minimo tra 0,10 e 1,00'),
+    max: z.number().min(1, 'Limite massimo tra 1,00 e 5,00').max(5, 'Limite massimo tra 1,00 e 5,00'),
+  }).optional(),
   coefficienti: z.record(z.string(), z.record(z.string(), z.number().min(0.01).max(5))).optional(),
 });

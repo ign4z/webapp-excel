@@ -60,6 +60,28 @@ describe('buildValuationReport', () => {
       .toBe(`€${valuation.finalValue.toLocaleString('it-IT')}`);
   });
 
+  it('riporta coefficiente calcolato e, se limitato, l\'intervallo applicato', async () => {
+    const limitata = computeValuation({ ...form1, ...form2 }, 2050, defaultConfig.coefficienti, { min: 0.5, max: 1 });
+    expect(limitata.limitato).toBe(true);
+    const buffer = await buildValuationReport(form1, form2, limitata);
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(buffer as unknown as ArrayBuffer);
+    const values: unknown[][] = [];
+    wb.getWorksheet('Valutazione')!.eachRow((row) => {
+      values.push([row.getCell(1).value, row.getCell(2).value, row.getCell(3).value]);
+    });
+    expect(values).toContainEqual(['Coefficiente calcolato (prodotto)', '', limitata.coeffCalcolato]);
+    expect(values).toContainEqual(['Coefficiente totale', 'Limitato a 0,50–1,00', 1]);
+  });
+
+  it('senza limite applicato la riga del totale non ha nota', async () => {
+    const { ws } = await readSheet();
+    expect(valuation.limitato).toBe(false);
+    ws.eachRow((row) => {
+      if (row.getCell(1).value === 'Coefficiente totale') expect(row.getCell(2).value).toBe('');
+    });
+  });
+
   it('omette la riga Note se non ci sono note', async () => {
     const { rows } = await readSheet({ notes: undefined });
     expect(rows.has('Note')).toBe(false);

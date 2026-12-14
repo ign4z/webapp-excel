@@ -86,6 +86,13 @@ export default function ConfigEditor({ token }: ConfigEditorProps) {
     setConfig(prev => ({ ...prev, pricePerSqmDefault: value }));
   };
 
+  const handleLimiteChange = (campo: 'min' | 'max', value: number) => {
+    setConfig(prev => ({
+      ...prev,
+      limiteCoefficienteTotale: { ...prev.limiteCoefficienteTotale, [campo]: value },
+    }));
+  };
+
   const handleCoefficienteChange = (table: string, key: string, value: number) => {
     setConfig(prev => ({
       ...prev,
@@ -113,6 +120,7 @@ export default function ConfigEditor({ token }: ConfigEditorProps) {
       message={message}
       onCityPriceChange={handleCityPriceChange}
       onDefaultPriceChange={handleDefaultPriceChange}
+      onLimiteChange={handleLimiteChange}
       onCoefficienteChange={handleCoefficienteChange}
       onSave={handleSave}
       onReset={handleReset}

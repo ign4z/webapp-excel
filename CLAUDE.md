@@ -35,7 +35,7 @@ Il coefficiente piano ha due tabelle (con/senza ascensore): per questo l'admin m
 ## Architettura
 
 - `lib/schema.ts` — enum e schemi zod di Step 1/Step 2. **Unica fonte**: client (`components/forms/`) e API (`app/api/form-*`) li importano da qui. Non ridefinire `z.enum` altrove.
-- `lib/valuation.ts` — formula moltiplicativa a 13 coefficienti, funzioni pure. Coefficienti da `lib/config.ts` (default in `lib/config.defaults.json`, override admin su Blob).
+- `lib/valuation.ts` — formula moltiplicativa a 13 coefficienti con il prodotto contenuto in `limiteCoefficienteTotale` (default 0,70–1,40, modificabile dall'admin), funzioni pure. Coefficienti da `lib/config.ts` (default in `lib/config.defaults.json`, override admin su Blob).
 - `lib/streets/` — prezzo €/mq per via/civico (blob `streets/<slug>.json`, seed JSON come fallback).
 - `lib/excel/valuation-report.ts` — report Excel; `lib/reports-storage.ts` — dove viene salvato.
 - `lib/email.ts` — email Resend; `lib/logger.ts` — `createLogger('ctx')`, log JSON.

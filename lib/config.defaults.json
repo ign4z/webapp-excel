@@ -9,6 +9,10 @@
     "Carpiano": 1600
   },
   "pricePerSqmDefault": 2500,
+  "limiteCoefficienteTotale": {
+    "min": 0.70,
+    "max": 1.40
+  },
   "coefficienti": {
     "tipologia": {
       "appartamento": 1.00,

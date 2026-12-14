@@ -22,6 +22,7 @@ interface ConfigEditorViewProps {
   message: string;
   onCityPriceChange: (city: string, value: number) => void;
   onDefaultPriceChange: (value: number) => void;
+  onLimiteChange: (campo: 'min' | 'max', value: number) => void;
   onCoefficienteChange: (table: string, key: string, value: number) => void;
   onSave: () => void;
   onReset: () => void;
@@ -92,6 +93,7 @@ export function ConfigEditorView({
   message,
   onCityPriceChange,
   onDefaultPriceChange,
+  onLimiteChange,
   onCoefficienteChange,
   onSave,
   onReset,
@@ -131,6 +133,34 @@ export function ConfigEditorView({
             onChange={onDefaultPriceChange}
             min={100} max={10000} step={50}
             dashed
+          />
+        </CardContent>
+      </Card>
+
+      {/* Limite del coefficiente totale */}
+      <Card>
+        <CardHeader>
+          <CardTitle>Limite coefficiente totale</CardTitle>
+          <CardDescription>
+            Il prodotto dei 13 coefficienti viene contenuto tra questi due valori. Esempio su 100 mq al prezzo default:
+            da € {Math.round(100 * config.pricePerSqmDefault * config.limiteCoefficienteTotale.min).toLocaleString('it-IT')}
+            {' '}a € {Math.round(100 * config.pricePerSqmDefault * config.limiteCoefficienteTotale.max).toLocaleString('it-IT')}.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <LimiteField
+            label="Minimo"
+            hint="Tra 0,10 e 1,00"
+            value={config.limiteCoefficienteTotale.min}
+            onChange={(v) => onLimiteChange('min', v)}
+            min={0.1} max={1}
+          />
+          <LimiteField
+            label="Massimo"
+            hint="Tra 1,00 e 5,00"
+            value={config.limiteCoefficienteTotale.max}
+            onChange={(v) => onLimiteChange('max', v)}
+            min={1} max={5}
           />
         </CardContent>
       </Card>
@@ -185,6 +215,38 @@ export function ConfigEditorView({
           </Button>
         </div>
       </div>
+    </div>
+  );
+}
+
+function LimiteField({
+  label, hint, value, onChange, min, max,
+}: {
+  label: string;
+  hint: string;
+  value: number;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+}) {
+  return (
+    <div className="flex items-center gap-4">
+      <div className="min-w-0 flex-1">
+        <p className="text-sm text-foreground/90">{label}</p>
+        <p className="text-xs text-muted-foreground">{hint}</p>
+      </div>
+      <Input
+        type="number"
+        inputMode="decimal"
+        value={value.toFixed(2)}
+        onChange={(e) => {
+          const v = parseFloat(e.target.value);
+          if (!isNaN(v)) onChange(v);
+        }}
+        className="w-24 text-right font-mono"
+        step={0.01} min={min} max={max}
+        aria-label={`Limite coefficiente totale: ${label}`}
+      />
     </div>
   );
 }

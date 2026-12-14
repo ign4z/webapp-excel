@@ -81,7 +81,13 @@ export async function buildValuationReport(
   for (const d of valuation.coefficients) {
     worksheet.addRow([d.factor, d.value, d.coefficiente]);
   }
-  const totRow = worksheet.addRow(['Coefficiente totale', '', valuation.coeffTotale]);
+  const fmtLimite = (n: number) => n.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  worksheet.addRow(['Coefficiente calcolato (prodotto)', '', valuation.coeffCalcolato]);
+  const totRow = worksheet.addRow([
+    'Coefficiente totale',
+    valuation.limitato ? `Limitato a ${fmtLimite(valuation.limite.min)}–${fmtLimite(valuation.limite.max)}` : '',
+    valuation.coeffTotale,
+  ]);
   totRow.getCell(1).style = { font: { bold: true } };
   totRow.getCell(3).style = { font: { bold: true } };
   worksheet.addRow([]);
