@@ -1,6 +1,6 @@
 # Webapp Valutazione Immobiliare
 
-**Versione 0.10.0** — vedi [CHANGELOG.md](CHANGELOG.md) per le novità di ogni release.
+**Versione 0.10.1** — vedi [CHANGELOG.md](CHANGELOG.md) per le novità di ogni release.
 
 Applicazione web per la stima del valore di immobili residenziali nella zona sud di Milano. Permette all'utente di ottenere una valutazione in due step e all'admin di gestire prezzi e configurazioni tramite un pannello dedicato.
 

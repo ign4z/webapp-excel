@@ -3,7 +3,9 @@
 Tutte le modifiche rilevanti del progetto sono documentate in questo file.
 Formato ispirato a [Keep a Changelog](https://keepachangelog.com/it/1.1.0/), versioni secondo [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Non rilasciato]
+## [0.10.1] — 2026-12-14
+
+> I dati del titolare in `lib/legal.ts` sono ancora segnaposto, come nella 0.10.0.
 
 ### Aggiunto
 - Card **Limite coefficiente totale** in `/admin/config`: minimo (0,10–1,00) e massimo (1,00–5,00), salvati in `limiteCoefficienteTotale` e validati dall'API admin.
